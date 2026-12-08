@@ -1,3 +1,5 @@
+// Modified by Gorik, 2026 (gostcord fork)
+// Copyright (c) 2026 Gorik
 // https://github.com/Aliucord/Manager/blob/main/app/src/main/kotlin/com/aliucord/manager/installer/util/AxmlUtil.kt
 package app.revenge.manager.installer.utils
 
@@ -17,6 +19,14 @@ object AxmlUtil {
         val bytes = ZipReader(apk).use { it.openEntry(resourcePath)?.read() }
             ?: error("APK missing resource file at $resourcePath")
 
+        return parseAxml(bytes, resourcePath)
+    }
+
+    /**
+     * Parse axml bytes. Separated from [readAxml] so the patching logic can be
+     * tested on the host JVM without the Android-only zip native library.
+     */
+    private fun parseAxml(bytes: ByteArray, resourcePath: String): BinaryResourceFile {
         return try {
             BinaryResourceFile(bytes)
         } catch (t: Throwable) {
@@ -76,6 +86,36 @@ object AxmlUtil {
         monochromeIcon: BinaryResourceIdentifier? = null,
     ) {
         val xml = readAxml(apk, referencePath)
+        patchAdaptiveIconChunks(xml, backgroundColor, foregroundIcon, monochromeIcon)
+
+        ZipWriter(apk, /* append = */ true).use { zip ->
+            zip.deleteEntry(resourcePath)
+            zip.writeEntry(resourcePath, xml.toByteArray())
+        }
+    }
+
+    /**
+     * Pure-bytes variant of [patchAdaptiveIcon] used by host-side tests.
+     *
+     * @return The patched axml bytes.
+     */
+    fun patchAdaptiveIconXml(
+        xmlBytes: ByteArray,
+        backgroundColor: BinaryResourceIdentifier? = null,
+        foregroundIcon: BinaryResourceIdentifier? = null,
+        monochromeIcon: BinaryResourceIdentifier? = null,
+    ): ByteArray {
+        val xml = parseAxml(xmlBytes, "<memory>")
+        patchAdaptiveIconChunks(xml, backgroundColor, foregroundIcon, monochromeIcon)
+        return xml.toByteArray()
+    }
+
+    private fun patchAdaptiveIconChunks(
+        xml: BinaryResourceFile,
+        backgroundColor: BinaryResourceIdentifier?,
+        foregroundIcon: BinaryResourceIdentifier?,
+        monochromeIcon: BinaryResourceIdentifier?,
+    ) {
         val xmlChunk = xml.getMainAxmlChunk()
 
         // Patch the background color resource reference
@@ -152,11 +192,6 @@ object AxmlUtil {
                 xmlChunk.addChunk(iconEndChunkIdx + 1, endChunk)
             }
         }
-
-        ZipWriter(apk, /* append = */ true).use { zip ->
-            zip.deleteEntry(resourcePath)
-            zip.writeEntry(resourcePath, xml.toByteArray())
-        }
     }
 
     /**
@@ -166,7 +201,14 @@ object AxmlUtil {
     fun readManifestIconInfo(apk: File): ManifestIconInfo {
         val manifestBytes = ZipReader(apk).use { it.openEntry("AndroidManifest.xml")?.read() }
             ?: error("APK missing manifest")
-        val manifest = BinaryResourceFile(manifestBytes)
+        return readManifestIconInfo(manifestBytes)
+    }
+
+    /**
+     * Pure-bytes variant of [readManifestIconInfo] used by host-side tests.
+     */
+    fun readManifestIconInfo(manifestBytes: ByteArray): ManifestIconInfo {
+        val manifest = parseAxml(manifestBytes, "AndroidManifest.xml")
         val mainChunk = manifest.getMainAxmlChunk()
 
         // Prefetch string indexes to avoid parsing the entire string pool

@@ -11,7 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.revenge.manager.BuildConfig
-import app.revenge.manager.installer.session.InstallService
+import app.revenge.manager.installer.session.InstallActivity
 
 class InstallManager(
     private val context: Context,
@@ -50,15 +50,25 @@ class InstallManager(
 
     fun uninstall() {
         current?.let {
-            val callbackIntent = Intent(context, InstallService::class.java).apply {
-                action = "revenge.actions.ACTION_UNINSTALL"
+            val callbackIntent = Intent(context, InstallActivity::class.java).apply {
+                action = InstallActivity.ACTION_UNINSTALL
             }
 
             @SuppressLint("UnspecifiedImmutableFlag")
             val contentIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                PendingIntent.getService(context, 0, callbackIntent, PendingIntent.FLAG_MUTABLE)
+                PendingIntent.getActivity(
+                    context,
+                    0,
+                    callbackIntent,
+                    PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                )
             } else {
-                PendingIntent.getService(context, 0, callbackIntent, 0)
+                PendingIntent.getActivity(
+                    context,
+                    0,
+                    callbackIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT
+                )
             }
 
             context.packageManager.packageInstaller.uninstall(

@@ -1,80 +1,63 @@
-<p align="center">
-  <picture>
-    <source
-      width="512px"
-      media="(prefers-color-scheme: dark)"
-      srcset="assets/wordmark/wordmark+slogan-dark.svg"
-    >
-    <img
-      width="512px"
-      src="assets/wordmark/wordmark+slogan-light.svg"
-    >
-  </picture>
-  <br>
-  <a href="https://revenge-mod.github.io/">
-       <picture>
-           <source height="32px" media="(prefers-color-scheme: dark)" srcset="assets/logo/logo-dark.svg" />
-           <img height="32px" src="assets/logo/logo-light.svg" />
-       </picture>
-   </a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-   <a href="https://discord.com/invite/ddcQf3s2Uq">
-       <picture>
-           <source height="32px" media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/13122796/178032563-d4e084b7-244e-4358-af50-26bde6dd4996.png" />
-           <img height="32px" src="https://user-images.githubusercontent.com/13122796/178032563-d4e084b7-244e-4358-af50-26bde6dd4996.png" />
-       </picture>
-   </a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-   <a href="https://github.com/revenge-mod">
-       <picture>
-           <source height="32px" media="(prefers-color-scheme: dark)" srcset="https://i.ibb.co/dMMmCrW/Git-Hub-Mark.png" />
-           <img height="32px" src="https://i.ibb.co/9wV3HGF/Git-Hub-Mark-Light.png" />
-       </picture>
-   </a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+# gostcord Manager
 
-   </a>
-</p>
+`gostcord` Manager is an independent fork of **Revenge Manager** (OSL-3.0).
+It downloads the official Discord APK, patches it **on the user's device** with
+LSPatch, injects the gostcord loader, and installs the result as
+`app.gostcord` next to the original Discord app.
 
-# 💊 Revenge Manager
+gostcord is an unofficial fork of Revenge. It is not affiliated with, endorsed
+by, or supported by the Revenge Team or Discord Inc.
 
-![GitHub Workflow Status (with event)](https://img.shields.io/github/actions/workflow/status/revenge-mod/revenge-manager/release.yml)
-![Open Software License 3](https://img.shields.io/badge/License-OSL%20v3-yellow.svg)
+- Application ID: `app.gostcord.manager`
+- Patched Discord package: `app.gostcord`
+- Upstream: https://github.com/revenge-mod/revenge-manager
+- Fork source: https://github.com/Gora22231g/gostcord-manager
+- Bundle: https://github.com/Gora22231g/gostcord-bundle
+- Loader: https://github.com/Gora22231g/gostcord-loader
+- License: OSL-3.0 (see `LICENSE`, unchanged upstream text)
 
-Application to use Revenge on Android.
+gostcord — неофициальный форк Revenge. Не связан с Revenge Team и Discord, не одобрен ими.
 
-## ❓ About
+## What this fork changes
 
-Revenge Manager is an application that installs and updates [Revenge](https://github.com/revenge-mod/revenge-bundle),
-a modification for Discord.
+- All user-visible branding is `gostcord`; the manager is `gostcord Manager`.
+- Update checks point at `Gora22231g/gostcord-manager` and `Gora22231g/gostcord-loader`.
+- The loader is downloaded from the gostcord-loader release, with an embedded
+  debug-only fallback (`app/src/debug/assets/gostcord-loader.apk`).
+- Discord's package name, label and adaptive/legacy launcher icons are patched
+  to `app.gostcord` and the gostcord logo.
+- About/Licenses screens show the maintainer, upstream attribution and the full
+  OSL-3.0, GPL-3.0 and BSD-3-Clause texts, all shipped in `res/raw/`.
 
-## 💪 Features
+The manager never ships or redistributes a patched Discord APK. Patching happens
+locally on the device against the official APK downloaded by the manager.
 
-Some of the features Revenge Manager provides are:
+## Build
 
-- 📲 **Install**: Download Discord and install Revenge on it
-- 🔁 **Update**: Update Revenge to the latest version
-- 🔔 **Notifications**: Be notified when a new version of Revenge is available
-- 📃 **Changelog**: See the changelog of Revenge
+Requirements: JDK 17, Gradle wrapper 8.9, AGP 8.6.0, compileSdk 34,
+build-tools 34.0.0.
 
-## 🔽 Download
+```sh
+source ../scripts/env.sh
+export JAVA_HOME="$JAVA17_HOME"
+./gradlew assembleDebug
+./gradlew testDebugUnitTest
+```
 
-You can download the most recent version of Revenge Manager from
-[here](https://github.com/revenge-mod/revenge-manager/releases/latest).  
-Learn how to use Revenge Manager by following the [documentation](/docs).
+The APK is written to `app/build/outputs/apk/debug/gostcord-manager-<version>.apk`.
 
-## 📚 Everything else
+## Source availability (OSL-3.0, External Deployment)
 
-### 📙 Contributing
+OSL-3.0 requires the Corresponding Source to remain available when the software
+is used over a network. The complete source of this fork is published at:
 
-Thank you for considering contributing to Revenge Manager.
-You can find the contribution guidelines [here](CONTRIBUTING.md).
+https://github.com/Gora22231g/gostcord-manager
 
-### 🛠️ Building
+The in-app About screen links to the same repository and to the upstream
+project. License texts are available in `LICENSE`, `NOTICE`,
+`THIRD_PARTY_NOTICES.md` and `app/src/main/res/raw/`.
 
-To build a Revenge Manager, you can follow the [documentation](/docs).
+## License
 
-### 📃 Documentation
-
-You can find the documentation of Revenge Manager [here](/docs).
-
-## 📜 Licence
-
-Revenge Manager is licensed under the OSLv3 license. Please see the [license file](LICENSE) for more information.
+OSL-3.0. See [LICENSE](LICENSE), [NOTICE](NOTICE) and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

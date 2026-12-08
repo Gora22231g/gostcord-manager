@@ -1,3 +1,5 @@
+// Modified by Gorik, 2026 (gostcord fork)
+// Copyright (c) 2026 Gorik
 package app.revenge.manager.ui.widgets.settings
 
 import androidx.compose.foundation.Image
@@ -30,7 +32,7 @@ fun ThemePreview(
     val layerModifier = Modifier.height(300.dp)
     val iconColor = remember(prefs.patchIcon, prefs.channel) {
         when {
-            prefs.patchIcon -> Color(BuildConfig.MODDED_APP_ICON)
+            prefs.patchIcon -> Color(BuildConfig.MODDED_APP_ICON_BACKGROUND)
             prefs.channel == DiscordVersion.Type.ALPHA -> Color(BuildConfig.MODDED_APP_ICON_ALPHA)
             else -> Color(BuildConfig.MODDED_APP_ICON_OTHER)
         }

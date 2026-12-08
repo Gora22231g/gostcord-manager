@@ -1,3 +1,5 @@
+// Modified by Gorik, 2026 (gostcord fork)
+// Copyright (c) 2026 Gorik
 package app.revenge.manager.utils
 
 import android.os.Environment
@@ -5,9 +7,10 @@ import app.revenge.manager.BuildConfig
 
 object Constants {
     val TEAM_MEMBERS = listOf(
-        TeamMember("Palm", "Lead developer", "palmdevs"),
-        TeamMember("oSumAtrIX", "Developer", "osumatrix"),
-        TeamMember("Nexpid", "Developer", "nexpid"),
+        TeamMember("Gorik", "gostcord maintainer", "Gorik"),
+        TeamMember("Palm", "Upstream lead developer", "palmdevs"),
+        TeamMember("oSumAtrIX", "Upstream developer", "osumatrix"),
+        TeamMember("Nexpid", "Upstream developer", "nexpid"),
     )
 
     // NOTE: This is no longer used

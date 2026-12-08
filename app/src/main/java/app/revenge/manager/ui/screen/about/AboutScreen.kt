@@ -1,3 +1,5 @@
+// Modified by Gorik, 2026 (gostcord fork)
+// Copyright (c) 2026 Gorik
 package app.revenge.manager.ui.screen.about
 
 import androidx.compose.foundation.Image
@@ -47,6 +49,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import app.revenge.manager.BuildConfig
 import app.revenge.manager.R
 import app.revenge.manager.domain.manager.PreferenceManager
+import app.revenge.manager.ui.screen.about.LicensesScreen
 import app.revenge.manager.ui.screen.libraries.LibrariesScreen
 import app.revenge.manager.ui.widgets.about.LinkItem
 import app.revenge.manager.ui.widgets.about.ListItem
@@ -64,7 +67,7 @@ class AboutScreen : Screen {
         val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
         val ctx = LocalContext.current
         val bitmap = remember {
-            ctx.getBitmap(R.mipmap.ic_launcher, 60).asImageBitmap()
+            ctx.getBitmap(R.drawable.gostcord_logo, 60).asImageBitmap()
         }
         var tapCount by remember {
             mutableIntStateOf(0)
@@ -247,6 +250,35 @@ class AboutScreen : Screen {
                             onClick = {
                                 uriHandler.openUri("https://github.com/X1nto")
                             }
+                        )
+                    }
+                }
+
+                Text(
+                    text = stringResource(R.string.label_license),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(16.dp),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Box(
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                ) {
+                    ElevatedCard {
+                        val navigator = LocalNavigator.currentOrThrow
+                        ListItem(
+                            text = stringResource(R.string.title_licenses),
+                            subtext = stringResource(R.string.about_license_summary),
+                            onClick = { navigator.push(LicensesScreen()) }
+                        )
+                        ListItem(
+                            text = stringResource(R.string.label_based_on),
+                            subtext = "OSL-3.0 · https://github.com/revenge-mod/revenge-manager",
+                            onClick = { uriHandler.openUri("https://github.com/revenge-mod/revenge-manager") }
+                        )
+                        ListItem(
+                            text = stringResource(R.string.label_source),
+                            subtext = BuildConfig.ORG_LINK,
+                            onClick = { uriHandler.openUri(BuildConfig.ORG_LINK) }
                         )
                     }
                 }

@@ -1,3 +1,5 @@
+// Modified by Gorik, 2026 (gostcord fork)
+// Copyright (c) 2026 Gorik
 // https://github.com/Aliucord/Manager/blob/main/app/src/main/kotlin/com/aliucord/manager/installer/util/ArscUtil.kt
 package app.revenge.manager.installer.utils
 
@@ -5,10 +7,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.github.diamondminer88.zip.ZipReader
 import com.google.devrel.gmscore.tools.apk.arsc.*
-import app.revenge.manager.BuildConfig
 import java.io.File
 
 object ArscUtil {
+    /**
+     * Parse `resources.arsc` from raw bytes.
+     *
+     * Kept separate from the APK-reading overload so the binary logic can be
+     * exercised by host-side unit tests (the zip library used here ships an
+     * Android-only native component).
+     */
+    fun readArsc(bytes: ByteArray): BinaryResourceFile {
+        return try {
+            BinaryResourceFile(bytes)
+        } catch (t: Throwable) {
+            throw Error("Failed to parse resources.arsc", t)
+        }
+    }
+
     /**
      * Read and parse `resources.arsc` from an APK.
      */
@@ -16,11 +32,7 @@ object ArscUtil {
         val bytes = ZipReader(apk).use { it.openEntry("resources.arsc")?.read() }
             ?: error("APK missing resources.arsc")
 
-        return try {
-            BinaryResourceFile(bytes)
-        } catch (t: Throwable) {
-            throw Error("Failed to parse resources.arsc", t)
-        }
+        return readArsc(bytes)
     }
 
     /**
@@ -88,9 +100,11 @@ object ArscUtil {
         // Add a new string to the pool to be used as a key
         val resourceNameIdx = this.keyStringPool.addString(resourceName, /* deduplicate = */ true)
 
-        // Add a new resource entry to the type spec chunk
-	    // HACK: Resource index returned by addResource is off by 1 in release builds due to optimizations or something
-        val resourceIdx = specChunk.addResource(/* flags = */ 0) + if (BuildConfig.DEBUG) 0 else 1
+        // Add a new resource entry to the type spec chunk.
+        // addResource returns the 0-based index of the new entry, which is
+        // exactly the entry index encoded in the resource id. Do not adjust it
+        // per build type: doing so makes the id point past the new entry.
+        val resourceIdx = specChunk.addResource(/* flags = */ 0)
 
         for (typeChunk in typeChunks) {
             // If no matching config, add a null entry and try next chunk
@@ -154,5 +168,106 @@ object ArscUtil {
         val value = this.stringPool.getString(valueIdx)
 
         return value
+    }
+
+    /**
+     * Resolve the resource name (entry key) for [resourceId] from any type chunk
+     * that contains a non-null entry.
+     */
+    fun ResourceTableChunk.getResourceName(resourceId: BinaryResourceIdentifier): String {
+        val packageChunk = this.packages.find { it.id == resourceId.packageId() }
+            ?: error("Unable to find target package")
+
+        for (typeChunk in packageChunk.getTypeChunks(resourceId.typeId())) {
+            val entry = runCatching { typeChunk.getEntry(resourceId.entryId()) }.getOrNull() ?: continue
+            if (!entry.isComplex) return entry.key()
+        }
+
+        error("Unable to find a non-complex entry for resource ${resourceId.resourceId()}")
+    }
+
+    /**
+     * Add a new file-backed resource (for example a mipmap PNG) with a different
+     * file path for each configuration.
+     *
+     * [fileNamesByConfig] keys are configuration names as returned by
+     * [BinaryResourceConfiguration.toString] (for example `mdpi`, `xxhdpi`).
+     * All other configurations receive a null entry, which keeps entry indices
+     * aligned across type chunks.
+     */
+    fun PackageChunk.addFileResource(
+        typeName: String,
+        resourceName: String,
+        fileNamesByConfig: Map<String, String>,
+        stringPool: StringPoolChunk,
+    ): BinaryResourceIdentifier {
+        val specChunk = this.getTypeSpecChunk(typeName)
+        val typeChunks = this.getTypeChunks(typeName)
+
+        val resourceNameIdx = this.keyStringPool.addString(resourceName, /* deduplicate = */ true)
+        val resourceIdx = specChunk.addResource(/* flags = */ 0)
+
+        for (typeChunk in typeChunks) {
+            val fileName = fileNamesByConfig[typeChunk.configuration.toString()]
+            if (fileName == null) {
+                typeChunk.addEntry(null)
+                continue
+            }
+
+            val filePathIdx = stringPool.addString(fileName, /* deduplicate = */ true)
+            val entry = TypeChunk.Entry(
+                /* headerSize = */ 8,
+                /* flags = */ 0,
+                /* keyIndex = */ resourceNameIdx,
+                /* value = */
+                BinaryResourceValue(
+                    /* type = */ BinaryResourceValue.Type.STRING,
+                    /* data = */ filePathIdx,
+                ),
+                /* values = */ null,
+                /* parentEntry = */ 0,
+                /* parent = */ typeChunk,
+            )
+            typeChunk.addEntry(entry)
+        }
+
+        return BinaryResourceIdentifier.create(
+            /* packageId = */ this.id,
+            /* typeId = */ specChunk.id,
+            /* entryId = */ resourceIdx,
+        )
+    }
+
+    /**
+     * Replace the file path of an existing file-backed resource in every
+     * matching configuration. Adaptive-icon XML entries and other complex
+     * entries are left untouched.
+     */
+    fun PackageChunk.replaceFileResource(
+        resourceId: BinaryResourceIdentifier,
+        fileNamesByConfig: Map<String, String>,
+        stringPool: StringPoolChunk,
+    ) {
+        for (typeChunk in this.getTypeChunks(resourceId.typeId())) {
+            val fileName = fileNamesByConfig[typeChunk.configuration.toString()] ?: continue
+            val oldEntry = runCatching { typeChunk.getEntry(resourceId.entryId()) }.getOrNull() ?: continue
+            if (oldEntry.isComplex) continue
+
+            val filePathIdx = stringPool.addString(fileName, /* deduplicate = */ true)
+            val entry = TypeChunk.Entry(
+                /* headerSize = */ oldEntry.headerSize(),
+                /* flags = */ oldEntry.flags(),
+                /* keyIndex = */ oldEntry.keyIndex(),
+                /* value = */
+                BinaryResourceValue(
+                    /* type = */ BinaryResourceValue.Type.STRING,
+                    /* data = */ filePathIdx,
+                ),
+                /* values = */ null,
+                /* parentEntry = */ 0,
+                /* parent = */ typeChunk,
+            )
+            typeChunk.overrideEntry(resourceId.entryId(), entry)
+        }
     }
 }

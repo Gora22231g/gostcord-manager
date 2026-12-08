@@ -25,7 +25,7 @@ class AddModStep(
     override suspend fun run(runner: StepRunner) {
         val mod = runner.getCompletedStep<DownloadModStep>().workingCopy
 
-        runner.logger.i("Adding ${BuildConfig.MOD_NAME}Xposed module with LSPatch")
+        runner.logger.i("Adding ${BuildConfig.MOD_DISPLAY_NAME} Xposed module with LSPatch")
         val files = signedDir.listFiles()
             ?.takeIf { it.isNotEmpty() }
             ?: throw Error("Missing APKs from signing step")

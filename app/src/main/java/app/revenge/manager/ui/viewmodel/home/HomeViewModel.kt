@@ -1,3 +1,5 @@
+// Modified by Gorik, 2026 (gostcord fork)
+// Copyright (c) 2026 Gorik
 package app.revenge.manager.ui.viewmodel.home
 
 import android.content.Context
@@ -115,12 +117,12 @@ class HomeViewModel(
 
     private fun checkForUpdate() {
         screenModelScope.launch {
-            release = repo.getLatestRelease("revenge-mod/revenge-manager").dataOrNull
+            release = repo.getLatestRelease("Gora22231g/gostcord-manager").dataOrNull
             release?.let {
                 updateDownloadUrl = it.assets.firstOrNull { asset -> asset.name.endsWith(".apk") }?.browserDownloadUrl
                 showUpdateDialog = it.tagName.removePrefix("v") != BuildConfig.VERSION_NAME
             }
-            repo.getLatestRelease("revenge-mod/revenge-xposed").ifSuccessful {
+            repo.getLatestRelease("Gora22231g/gostcord-loader").ifSuccessful {
                 if (prefs.moduleVersion != it.tagName) {
                     prefs.moduleVersion = it.tagName
                     val module = File(cacheDir, "xposed.apk")

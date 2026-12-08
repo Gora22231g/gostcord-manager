@@ -1,3 +1,5 @@
+// Modified by Gorik, 2026 (gostcord fork)
+// Copyright (c) 2026 Gorik
 package app.revenge.manager.ui.widgets
 
 import androidx.compose.foundation.Image
@@ -19,9 +21,21 @@ fun AppIcon(
     releaseChannel: DiscordVersion.Type,
     modifier: Modifier = Modifier
 ) {
-    val iconColor = remember(customIcon, releaseChannel) {
+    if (customIcon) {
+        // gostcord uses the project logo. The manager's own launcher icon is
+        // intentionally left as upstream.
+        Image(
+            painter = painterResource(id = R.drawable.gostcord_logo),
+            contentDescription = null,
+            modifier = modifier
+                .clip(CircleShape)
+                .background(Color(BuildConfig.MODDED_APP_ICON_BACKGROUND))
+        )
+        return
+    }
+
+    val iconColor = remember(releaseChannel) {
         when {
-            customIcon -> Color(BuildConfig.MODDED_APP_ICON)
             releaseChannel == DiscordVersion.Type.ALPHA -> Color(BuildConfig.MODDED_APP_ICON_ALPHA)
             else -> Color(BuildConfig.MODDED_APP_ICON_OTHER)
         }

@@ -68,7 +68,7 @@ class InstallerScreen(
             viewModel.expandGroup(viewModel.runner.currentStep?.group)
         }
 
-        // Listen for error messages from InstallService
+        // Listen for error messages from InstallActivity
         val intentListener: (Intent) -> Unit = remember {
             {
                 val msg = it.getStringExtra("revenge.extras.EXTRA_MESSAGE")

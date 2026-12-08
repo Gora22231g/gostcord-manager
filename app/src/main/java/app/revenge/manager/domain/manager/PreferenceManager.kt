@@ -20,7 +20,13 @@ class PreferenceManager(context: Context) :
 
     var packageName by stringPreference("package_name", BuildConfig.MODDED_APP_PACKAGE_NAME)
 
-    var appName by stringPreference("app_name", BuildConfig.MOD_NAME)
+    var appName by stringPreference("app_name", BuildConfig.MOD_DISPLAY_NAME)
+
+    init {
+        // Migrate the old lowercase default so already-installed managers and
+        // patched clients pick up the capitalized display name.
+        if (appName == "gostcord") appName = BuildConfig.MOD_DISPLAY_NAME
+    }
 
     var discordVersion by stringPreference("discord_version", "")
 

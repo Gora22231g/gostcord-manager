@@ -1,0 +1,16 @@
+gostcord Manager
+Copyright (c) 2026 Gorik
+
+This product is a modified fork of Revenge Manager.
+Upstream: https://github.com/revenge-mod/revenge-manager
+Upstream license: Open Software License v3.0 (see LICENSE, unchanged).
+
+Modified by Gorik, 2026.
+
+gostcord Manager downloads the official Discord APK and patches it on the
+user's device with LSPatch. It does not ship or distribute a patched Discord
+APK.
+
+The gostcord loader (GPL-3.0) and gostcord bundle (BSD-3-Clause) are separate
+artifacts. Their notices are included in the manager's Licenses screen and in
+res/raw.
